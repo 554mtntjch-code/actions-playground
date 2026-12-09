@@ -1,0 +1,38 @@
+name: python-matrix
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Show the interpreter
+        run: python -c "import sys, platform; print(sys.version); print(platform.platform())"
+
+      - name: Verify the version was requested
+        run: python -c "import sys; want='${{ matrix.python-version }}'; got='%d.%d' % sys.version_info[:2]; assert got == want, f'asked {want}, got {got}'"
+
+      - name: Install pytest and run it against itself
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          python -m pytest --version
